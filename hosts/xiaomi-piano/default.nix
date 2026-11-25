@@ -23,6 +23,9 @@
         # Kitty 0.50.0 already includes upstream Wayland touch input.
         patches = (oldAttrs.patches or [ ]) ++ [ ./kitty-wayland-touch.patch ];
       });
+      mpv-unwrapped = prev.mpv-unwrapped.overrideAttrs (oldAttrs: {
+        patches = (oldAttrs.patches or [ ]) ++ [ ./mpv-drm-egl-query-render-node.patch ];
+      });
       mangohud = prev.mangohud.overrideAttrs (oldAttrs: {
         buildInputs = (oldAttrs.buildInputs or [ ]) ++ [
           prev.libdrm

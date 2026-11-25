@@ -1,0 +1,108 @@
+From b11d591901b079e693648bfd4093938d80f0c63d Mon Sep 17 00:00:00 2001
+From: Cryolitia PukNgae <cryolitia.pukngae@linux.dev>
+Date: Wed, 25 Nov 2026 09:04:02 +0800
+Subject: [PATCH] vo_gpu: use the EGL render node for DRM display contexts
+
+The DRM backend currently queries libdrm for a render node associated
+with the output KMS file descriptor. On devices with distinct display
+and render DRM devices, that lookup can fail even when EGL has already
+selected a compatible hardware renderer. VA-API then cannot obtain a
+DRM display from the renderer.
+
+Query the EGLDevice associated with the initialized EGLDisplay and
+use its advertised DRM render node. Keep the existing lookup as a
+fallback for implementations or headers without these EGL extensions.
+EGL_EXT_device_base provides the same query entry points, so accept it
+when the split extension is not advertised.
+Leave the output KMS file descriptor unchanged.
+
+This is based on EGL_EXT_device_query and EGL_EXT_device_drm_render_node.
+Mesa assigns the compatible render-only GPU to the GBM EGL display.
+The split-node case was observed with mpv 0.42.0 on Xiaomi Pad 8 Pro.
+
+Codex prepared this change. Ten extension and lookup cases passed.
+The patch compiled as part of an ARM64 DRM/EGL and VA-API player.
+
+Link: https://registry.khronos.org/EGL/extensions/EXT/EGL_EXT_device_drm_render_node.txt
+Link: https://gitlab.freedesktop.org/mesa/mesa/-/commit/0f978c34410283558afe9de5dab007f63a763c5e
+Assisted-by: LLM
+---
+ video/out/opengl/context_drm_egl.c | 38 ++++++++++++++++++++++++++++--
+ 1 file changed, 36 insertions(+), 2 deletions(-)
+
+diff --git a/video/out/opengl/context_drm_egl.c b/video/out/opengl/context_drm_egl.c
+index 9247f11..f9a6f6b 100644
+--- a/video/out/opengl/context_drm_egl.c
++++ b/video/out/opengl/context_drm_egl.c
+@@ -38,6 +38,7 @@
+ #include "egl_helpers.h"
+ #include "common.h"
+ #include "context.h"
++#include "utils.h"
+ 
+ #ifndef EGL_PLATFORM_GBM_MESA
+ #define EGL_PLATFORM_GBM_MESA 0x31D7
+@@ -182,6 +183,35 @@ static EGLDisplay egl_get_display(struct gbm_device *gbm_device)
+     return eglGetDisplay(gbm_device);
+ }
+ 
++static const char *egl_render_node_path(EGLDisplay display)
++{
++#if defined(EGL_EXT_device_query) && defined(EGL_EXT_device_drm_render_node)
++    const char *extensions = eglQueryString(EGL_NO_DISPLAY, EGL_EXTENSIONS);
++    if (!gl_check_extension(extensions, "EGL_EXT_device_query") &&
++        !gl_check_extension(extensions, "EGL_EXT_device_base"))
++        return NULL;
++
++    PFNEGLQUERYDISPLAYATTRIBEXTPROC query_display =
++        (void *)eglGetProcAddress("eglQueryDisplayAttribEXT");
++    PFNEGLQUERYDEVICESTRINGEXTPROC query_device =
++        (void *)eglGetProcAddress("eglQueryDeviceStringEXT");
++    EGLAttrib value;
++    if (!query_display || !query_device ||
++        !query_display(display, EGL_DEVICE_EXT, &value) || !value)
++        return NULL;
++
++    EGLDeviceEXT device = (EGLDeviceEXT)value;
++    extensions = query_device(device, EGL_EXTENSIONS);
++    if (!gl_check_extension(extensions, "EGL_EXT_device_drm_render_node"))
++        return NULL;
++
++    const char *path = query_device(device, EGL_DRM_RENDER_NODE_FILE_EXT);
++    return path && path[0] ? path : NULL;
++#else
++    return NULL;
++#endif
++}
++
+ static bool init_egl(struct ra_ctx *ctx)
+ {
+     struct priv *p = ctx->priv;
+@@ -675,18 +705,22 @@ static bool drm_egl_init(struct ra_ctx *ctx)
+     p->drm_params.crtc_id = drm->crtc_id;
+     p->drm_params.connector_id = drm->connector->connector_id;
+     p->drm_params.atomic_request_ptr = &drm->atomic_context->request;
+-    char *rendernode_path = drmGetRenderDeviceNameFromFd(drm->fd);
++    // GBM/EGL can render on a different device from the KMS output device.
++    const char *rendernode_path = egl_render_node_path(p->egl.display);
++    char *drm_rendernode_path = NULL;
++    if (!rendernode_path)
++        rendernode_path = drm_rendernode_path = drmGetRenderDeviceNameFromFd(drm->fd);
+     if (rendernode_path) {
+         MP_VERBOSE(ctx, "Opening render node \"%s\"\n", rendernode_path);
+         p->drm_params.render_fd = open(rendernode_path, O_RDWR | O_CLOEXEC);
+         if (p->drm_params.render_fd == -1) {
+             MP_WARN(ctx, "Cannot open render node: %s\n", mp_strerror(errno));
+         }
+-        free(rendernode_path);
+     } else {
+         p->drm_params.render_fd = -1;
+         MP_VERBOSE(ctx, "Could not find path to render node.\n");
+     }
++    free(drm_rendernode_path);
+ 
+     struct ra_ctx_params params = {
+         .get_vsync          = drm_egl_get_vsync,
+-- 
+2.55.0
+
