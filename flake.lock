@@ -100,11 +100,11 @@
         "nixpkgs-lib": "nixpkgs-lib"
       },
       "locked": {
-        "lastModified": 1772408722,
-        "narHash": "sha256-rHuJtdcOjK7rAHpHphUb1iCvgkU3GpfvicLMwwnfMT0=",
+        "lastModified": 1782949081,
+        "narHash": "sha256-vp6Y/Grm98ESt6ceOkWiHWyZRDV3J1RID4w+6NWK9yA=",
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "rev": "f20dc5d9b8027381c474144ecabc9034d6a839a3",
+        "rev": "17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e",
         "type": "github"
       },
       "original": {
@@ -118,11 +118,11 @@
         "nixpkgs-lib": "nixpkgs-lib_2"
       },
       "locked": {
-        "lastModified": 1782949081,
-        "narHash": "sha256-vp6Y/Grm98ESt6ceOkWiHWyZRDV3J1RID4w+6NWK9yA=",
+        "lastModified": 1772408722,
+        "narHash": "sha256-rHuJtdcOjK7rAHpHphUb1iCvgkU3GpfvicLMwwnfMT0=",
         "owner": "hercules-ci",
         "repo": "flake-parts",
-        "rev": "17c9d6cdfc60c64f4ee8d306f9bc0b4ccb51481e",
+        "rev": "f20dc5d9b8027381c474144ecabc9034d6a839a3",
         "type": "github"
       },
       "original": {
@@ -549,11 +549,11 @@
     },
     "nixpkgs-lib": {
       "locked": {
-        "lastModified": 1772328832,
-        "narHash": "sha256-e+/T/pmEkLP6BHhYjx6GmwP5ivonQQn0bJdH9YrRB+Q=",
+        "lastModified": 1782614948,
+        "narHash": "sha256-ePjCwr1sNm9NYUqywL7QfK3JnlS015msC+eBu2zKlp8=",
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
-        "rev": "c185c7a5e5dd8f9add5b2f8ebeff00888b070742",
+        "rev": "db3f255737b94216eb71cce308e2912cf6bc2d7c",
         "type": "github"
       },
       "original": {
@@ -564,11 +564,11 @@
     },
     "nixpkgs-lib_2": {
       "locked": {
-        "lastModified": 1782614948,
-        "narHash": "sha256-ePjCwr1sNm9NYUqywL7QfK3JnlS015msC+eBu2zKlp8=",
+        "lastModified": 1772328832,
+        "narHash": "sha256-e+/T/pmEkLP6BHhYjx6GmwP5ivonQQn0bJdH9YrRB+Q=",
         "owner": "nix-community",
         "repo": "nixpkgs.lib",
-        "rev": "db3f255737b94216eb71cce308e2912cf6bc2d7c",
+        "rev": "c185c7a5e5dd8f9add5b2f8ebeff00888b070742",
         "type": "github"
       },
       "original": {
@@ -797,7 +797,7 @@
     "paneru": {
       "inputs": {
         "crane": "crane",
-        "flake-parts": "flake-parts_4",
+        "flake-parts": "flake-parts_3",
         "import-tree": "import-tree",
         "nix-darwin": [
           "nix-darwin"
@@ -857,6 +857,24 @@
         "owner": "Cryolitia",
         "repo": "pgp-sig2dot",
         "type": "github"
+      }
+    },
+    "project-sunuefi": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796185828,
+        "narHash": "sha256-OwQ2oW13Xs0Fk9XVLpsFEXY1mrXKjvMBKqiNrC9+F60=",
+        "ref": "main",
+        "rev": "b9b408d2bf08df4f916661e5a7269decd1d1dea1",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/slwyts/Project-SunUEFI.git"
+      },
+      "original": {
+        "ref": "main",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/slwyts/Project-SunUEFI.git"
       }
     },
     "root": {
@@ -981,7 +999,7 @@
     },
     "vscode-server": {
       "inputs": {
-        "flake-parts": "flake-parts_3"
+        "flake-parts": "flake-parts_4"
       },
       "locked": {
         "lastModified": 1794081290,
@@ -1001,21 +1019,21 @@
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
-        ]
+        ],
+        "project-sunuefi": "project-sunuefi"
       },
       "locked": {
-        "lastModified": 1795336290,
-        "narHash": "sha256-bu6OdLy4/zLahJ5rF2okmEp7jndgm/yfOa4R+Em6MZw=",
-        "ref": "main",
-        "rev": "ca1ece765b61613fcebfcfa7a7bd9461475a76f9",
-        "revCount": 112,
-        "type": "git",
-        "url": "file:///home/cryolitia/xiaomi-piano-nixos"
+        "lastModified": 1796194692,
+        "narHash": "sha256-Q6FcfTzyW+fUjFNOFppFEisJaluJA5YLY50sBgWUMZg=",
+        "owner": "cryolitia",
+        "repo": "xiaomi-piano-nixos",
+        "rev": "0a899d76150810df1d28db1c2cb44c9ed6ddb546",
+        "type": "github"
       },
       "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "file:///home/cryolitia/xiaomi-piano-nixos"
+        "owner": "cryolitia",
+        "repo": "xiaomi-piano-nixos",
+        "type": "github"
       }
     },
     "xwayland-satellite-stable": {
